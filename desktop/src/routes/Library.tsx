@@ -259,7 +259,11 @@ export function dayLabel(t: ReturnType<typeof useTranslations<"desktop.library">
   if (ms >= start.getTime()) return t("today");
   const yesterday = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1);
   if (ms >= yesterday.getTime()) return t("yesterday");
-  return format.dateTime(new Date(ms), { weekday: "long", month: "long", day: "numeric" });
+  // With retention set to never, a take can be a year old: name its year, or
+  // last December 1 reads like this one.
+  const date = new Date(ms);
+  const year = date.getFullYear() === start.getFullYear() ? {} : { year: "numeric" as const };
+  return format.dateTime(date, { weekday: "long", month: "long", day: "numeric", ...year });
 }
 
 function RecordingList({
