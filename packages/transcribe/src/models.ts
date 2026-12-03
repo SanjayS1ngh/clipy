@@ -158,8 +158,13 @@ function unknownModelError(model: string): Error {
   return new Error(`Unknown local model "${model}". Available models: ${Object.keys(LOCAL_MODELS).join(", ")}`);
 }
 
+/** A model LOCAL_MODELS lists itself: not "constructor", "toString" or "__proto__", which every object inherits. */
+function isLocalModelId(model: string): model is LocalModelId {
+  return Object.hasOwn(LOCAL_MODELS, model);
+}
+
 export function modelStatus(model: LocalModelId, modelDir?: string): { installed: boolean; dir: string } {
-  if (!(model in LOCAL_MODELS)) throw unknownModelError(model);
+  if (!isLocalModelId(model)) throw unknownModelError(model);
   const dir = join(modelDir ?? defaultModelDir(), model);
   let installed = false;
   try {
@@ -585,8 +590,8 @@ export async function downloadModel(
   model: LocalModelId,
   options: { modelDir?: string; signal?: AbortSignal; onProgress?: (fraction: number) => void } = {},
 ): Promise<string> {
+  if (!isLocalModelId(model)) throw unknownModelError(model);
   const spec = LOCAL_MODELS[model];
-  if (!spec) throw unknownModelError(model);
   const root = options.modelDir ?? defaultModelDir();
   const status = modelStatus(model, root);
   const installedFiles = spec.files.flatMap<ModelFileDigest>((file) => file.archive?.members ?? [file]);

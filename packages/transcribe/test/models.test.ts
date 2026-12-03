@@ -736,4 +736,11 @@ describe("unknown local model", () => {
   it("gives the same hint when downloading", async () => {
     await expect(downloadModel("nope" as never)).rejects.toThrow(/Available models: english-fast, multilingual/);
   });
+
+  it("does not take a name every object inherits for a model", async () => {
+    for (const name of ["constructor", "toString", "__proto__", "hasOwnProperty"]) {
+      expect(() => modelStatus(name as never)).toThrow(`Unknown local model "${name}"`);
+      await expect(downloadModel(name as never)).rejects.toThrow(`Unknown local model "${name}"`);
+    }
+  });
 });
